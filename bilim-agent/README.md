@@ -15,6 +15,13 @@ Kun oxirida tasdiqlashingizni so'raydi. Tasdiqlangan eng muhim mavzular ilmiy ma
 - **Kun oxirida** (standart vaqt 21:00) bildirishnoma chiqadi. "Kun tahlili" sahifasida "Tahlil qilish", keyin "Tasdiqlash" bosiladi.
 - **Bilim bazasida** qidirish, takrorlanuvchi mavzular va Markdown yoki JSON eksporti bor.
 
+## Taqiqlangan manbalar nazorati
+Ochilgan sahifa yoki kanal O'zbekiston Respublikasi Oliy sudi ro'yxati (sud.uz, `restricted.json`, 2026-yil 3-noyabr holati, 2055 ta yozuv) bilan solishtiriladi.
+- **Aniq moslik:** havola, domen yoki @handle mos keladi. **Ehtimoliy moslik:** faqat kanal nomi mos keladi, xato bo'lishi mumkin.
+- Ro'yxatdagi manba ochilsa, ogohlantirish chiqadi. A'zolik aniqlansa (Join, Subscribe yoki Follow bosilgan), "A'zolikdan chiqdim" bosilmaguncha **har soatda jiddiy signal** chiqadi.
+- Bunday sahifalar bilim bazasiga va ilmiy tahlilga kiritilmaydi.
+- Ro'yxat kuniga ikki marta GitHub'dan yangilanadi. Yangi PDF chiqqanda: `python3 tools/parse_restricted.py yangi.pdf bilim-agent/restricted.json`.
+
 ## Maxfiylik
 Barcha ma'lumot faqat brauzerning o'zida (`chrome.storage.local`) saqlanadi. Tashqariga faqat ikki so'rov ketadi: OpenAlex'ga mavzu nomi, Claude'ga esa (kalit kiritilgan bo'lsa) eng muhim 40 ta sahifaning sarlavhasi va qisqa matni.
 Tasdiqlashdan keyin sahifalarning xom matni o'chiriladi. Pochta, Telegram va WhatsApp standart holatda kuzatilmaydi.

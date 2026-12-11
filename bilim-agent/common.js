@@ -4,7 +4,8 @@ const DEFAULTS = {
   remindAt: '21:00',
   excluded: ['mail.google.com', 'web.telegram.org', 'web.whatsapp.com', 'accounts.google.com'],
   apiKey: '',
-  model: 'claude-haiku-5-5'
+  model: 'claude-haiku-5-5',
+  listUrl: 'https://raw.githubusercontent.com/Mirsharof/ai_uchun26/claude/bilim-agent/bilim-agent/restricted.json'
 };
 
 const SOCIAL = ['youtube.com', 'instagram.com', 'x.com', 'twitter.com', 'facebook.com', 'tiktok.com',

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewClicked|typeViewTextChanged|typeWindowContentChanged|typeWindowStateChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="500"
+    android:description="@string/a11y_desc"
+    android:packageNames="com.instagram.android,com.instagram.barcelona,com.zhiliaoapp.musically,com.ss.android.ugc.trill,com.google.android.youtube,com.twitter.android,com.facebook.katana,com.reddit.frontpage,com.linkedin.android,com.vkontakte.android,ru.ok.android,com.android.chrome,org.telegram.messenger,org.telegram.messenger.web,org.thunderdog.challegram" />

@@ -106,7 +106,7 @@ async function findSources(query, n = 5) {
 }
 
 async function analyzeDay(day, settings, onStatus = () => {}) {
-  const pages = rankPages(day);
+  const pages = rankPages(day).filter(p => !p.restricted && p.kind !== 'app');
   if (!pages.length) return { topics: [], pages };
   let topics, engine = 'lokal';
   if (settings.apiKey) {

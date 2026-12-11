@@ -31,6 +31,7 @@ function cloud() {
 }
 
 function download(name, text, type) {
+  if (window.__saveFile) return window.__saveFile(name, text);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type }));
   a.download = name; a.click();

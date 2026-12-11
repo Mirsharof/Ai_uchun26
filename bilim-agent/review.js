@@ -12,7 +12,7 @@ async function load() {
   result = null;
   $('topics').innerHTML = ''; $('status').textContent = ''; $('confirm').hidden = true;
   const pages = rankPages(current);
-  const all = Object.values(current.pages);
+  const all = Object.values(current.pages).filter(p => p.kind !== 'post');
   const sum = k => all.reduce((a, p) => a + (k === 'comments' ? p.comments.length : p[k]), 0);
 
   $('stats').innerHTML = [
@@ -87,4 +87,29 @@ $('confirm').onclick = async () => {
   location.href = 'knowledge.html#' + entry.day;
 };
 
+async function loadAlerts() {
+  const { alerts = {} } = await chrome.storage.local.get('alerts');
+  const list = Object.values(alerts).filter(a => !a.dismissed).sort((a, b) => (b.member && !b.resolved) - (a.member && !a.resolved) || b.last - a.last);
+  $('alertsCard').hidden = !list.length;
+  if (!list.length) return;
+  const active = list.filter(a => a.member && !a.resolved).length;
+  $('alertsInfo').innerHTML = (active ? `<b style="color:#dc2626">${active} ta taqiqlangan manbaga a'zolik aniqlangan. Har soatda eslatiladi.</b> ` : '') +
+    "Manba: O'zbekiston Respublikasi Oliy sudi ro'yxati (sud.uz). Bu materiallarni saqlash, tarqatish va namoyish etish qonunga ko'ra taqiqlangan. " +
+    "«Ehtimoliy» moslik faqat nom bo'yicha topilgan, xato bo'lishi mumkin.";
+  $('alerts').innerHTML = '<tr><th>Manba</th><th>Holat</th><th></th></tr>' + list.map(a => `<tr>
+    <td><b>${esc(a.name)}</b><div class="small muted">${esc(a.platform)} · <a href="${esc(a.url)}" target="_blank">${esc(hostOf(a.url))}</a> · ${a.visits} marta</div></td>
+    <td>${a.member && !a.resolved ? '<span class="badge-red">A\'ZO</span>' : a.resolved ? '<span class="tag">chiqilgan</span>' : '<span class="badge-amber">ko\'rilgan</span>'}
+      <span class="tag">${esc(a.level)}</span></td>
+    <td class="num">${a.member && !a.resolved ? `<button class="ok" data-a="resolve" data-k="${esc(a.key)}">A'zolikdan chiqdim</button>` : ''}
+      <button data-a="dismiss" data-k="${esc(a.key)}">Xato moslik</button></td></tr>`).join('');
+  document.querySelectorAll('#alerts button').forEach(b => b.onclick = async () => {
+    const { alerts = {} } = await chrome.storage.local.get('alerts');
+    const a = alerts[b.dataset.k]; if (!a) return;
+    if (b.dataset.a === 'resolve') a.resolved = true; else a.dismissed = true;
+    await chrome.storage.local.set({ alerts });
+    loadAlerts();
+  });
+}
+
 load();
+loadAlerts();

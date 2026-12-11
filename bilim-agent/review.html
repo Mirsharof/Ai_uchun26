@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="uz">
-<head><meta charset="utf-8"><title>Kun tahlili — Bilim Agenti</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kun tahlili — Bilim Agenti</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <div class="wrap">
   <header>
@@ -8,6 +8,12 @@
     <input type="date" id="date" style="width:auto">
     <nav><a href="knowledge.html">Bilim bazasi</a><a href="options.html">Sozlamalar</a></nav>
   </header>
+
+  <div class="card danger" id="alertsCard" hidden>
+    <h2>🚨 Taqiqlangan manbalar bo'yicha ogohlantirishlar</h2>
+    <p class="small muted" id="alertsInfo"></p>
+    <table id="alerts"></table>
+  </div>
 
   <div class="stats" id="stats"></div>
 
@@ -26,6 +32,7 @@
   <div class="card"><h2>Yuklangan fayllar</h2><table id="downloads"></table></div>
 </div>
 <script src="common.js"></script>
+<script src="restricted.js"></script>
 <script src="analysis.js"></script>
 <script src="review.js"></script>
 </body>
