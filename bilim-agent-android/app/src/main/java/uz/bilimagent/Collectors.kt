@@ -33,6 +33,53 @@ object Collectors {
         return list.contains(ctx.packageName + "/")
     }
 
+    fun hasNotif(ctx: Context): Boolean =
+        (Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: "").contains(ctx.packageName + "/")
+
+    /** Ulashilgan havola: sahifa nomini topib, "saqlangan" sifatida yozadi */
+    fun saveShared(ctx: Context, text: String, subject: String?) {
+        val url = Regex("https?://\\S+").find(text)?.value?.trimEnd('.', ',', ')') ?: return
+        val host = try { android.net.Uri.parse(url).host?.removePrefix("www.")?.removePrefix("m.") ?: "" } catch (_: Exception) { "" }
+        Store.updateDay { day ->
+            Store.page(day, url, host, "shared").apply {
+                put("saves", optInt("saves") + 1)
+                val note = text.replace(url, "").trim()
+                if (optString("title").isEmpty()) put("title", (subject?.takeIf { it.isNotBlank() } ?: note.ifEmpty { url }).take(200))
+                if (note.isNotEmpty()) put("desc", note.take(400))
+            }
+            day.getJSONArray("events").put(JSONObject().put("t", System.currentTimeMillis()).put("kind", "save")
+                .put("url", url).put("snippet", (subject ?: text).take(300)).put("text", ""))
+        }
+        // Sahifa nomini internetdan olish (YouTube uchun oEmbed: video nomi va kanal)
+        Thread {
+            try {
+                var title = ""; var desc = ""
+                if (host.contains("youtube.com") || host.contains("youtu.be")) {
+                    val o = JSONObject(fetch("https://www.youtube.com/oembed?format=json&url=" + android.net.Uri.encode(url)))
+                    title = o.optString("title"); desc = "Kanal: " + o.optString("author_name")
+                } else {
+                    val html = fetch(url)
+                    title = Regex("(?is)<title[^>]*>(.*?)</title>").find(html)?.groupValues?.get(1)?.trim() ?: ""
+                    desc = Regex("(?is)<meta[^>]+(?:name|property)=[\"'](?:og:)?description[\"'][^>]+content=[\"']([^\"']*)").find(html)?.groupValues?.get(1) ?: ""
+                    title = android.text.Html.fromHtml(title, 0).toString()
+                }
+                if (title.isNotEmpty()) Store.updateDay { day ->
+                    day.getJSONObject("pages").optJSONObject(url)?.apply {
+                        put("title", title.take(200)); if (desc.isNotEmpty()) put("desc", desc.take(400))
+                        put("text", "$title $desc".take(800))
+                    }
+                }
+            } catch (_: Exception) { }
+        }.start()
+    }
+
+    private fun fetch(u: String): String {
+        val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 8000
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) BilimAgent")
+        return c.inputStream.use { s -> s.readBytes().take(400_000).toByteArray().toString(Charsets.UTF_8) }
+    }
+
     /** Bugun har bir ilovada o'tgan vaqt (UsageStatsManager hodisalari bo'yicha). */
     @Suppress("DEPRECATION")
     fun refreshUsage(ctx: Context) {

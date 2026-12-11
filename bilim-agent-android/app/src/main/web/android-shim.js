@@ -30,8 +30,10 @@
     } catch (e) { console.warn(e); }
   })();
 
+  const perms = st => { const o = JSON.parse(st); return [o.usage, o.a11y, o.notif].join(); };
   let last = A.status();
-  window.__onResume = () => { const s = A.status(); if (s !== last) location.reload(); };
+  window.__onResume = () => { if (perms(A.status()) !== perms(last)) location.reload(); };
+  window.__pickFile = cb => A.pickFile(cb);
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('nav a[href="options.html"]').forEach(a => a.textContent = 'Sozlamalar');
@@ -48,6 +50,18 @@
     if (!s.a11y) items.push(['Maxsus imkoniyatlar (Accessibility)', 'openA11y',
       "Ijtimoiy tarmoqlardagi postlar, like, saqlash va izohlarni yozib olish uchun. «O'rnatilgan ilovalar» bo'limida «Bilim Agenti» ni yoqing. " +
       "Agar «Cheklangan sozlama» degan xabar chiqsa: Ilova haqida → ⋮ → «Cheklangan sozlamalarga ruxsat berish», keyin qayta urinib ko'ring."]);
+    if (!s.notif) items.push(["Ko'rilgan video va audio (bildirishnomalarga kirish)", 'openNotif',
+      "YouTube va boshqa pleyerlarda qaysi video ko'rilganini (nomi, kanali, vaqti) bilish uchun. Ro'yxatdan «Bilim Agenti» ni yoqing. Bildirishnomalar matni o'qilmaydi."]);
+    if (s.a11y) {
+      const st = s.a11yStat || {};
+      const info = document.createElement('p');
+      info.className = 'small muted';
+      info.style.margin = '0 0 12px';
+      info.innerHTML = st.t
+        ? `✅ Maxsus imkoniyat xizmati ishlayapti: oxirgi faollik ${new Date(st.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${esc(st.pkg)}), saqlangan postlar: ${st.saved || 0}`
+        : "⚠️ Maxsus imkoniyat xizmati yoqilgan, lekin hali ishlamadi. Instagram yoki YouTube'ni ochib ko'ring. Agar bu xabar qolsa, xizmatni o'chirib qayta yoqing yoki telefonni qayta ishga tushiring.";
+      wrap.insertBefore(info, wrap.children[1]);
+    }
     if (!items.length) return;
     const box = document.createElement('div');
     box.className = 'card';

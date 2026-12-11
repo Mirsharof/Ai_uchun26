@@ -2,7 +2,7 @@
 const STOP = new Set(`the a an and or of to in on for with is are was were be by at from as that this it its you your we our they their i me my
 not no but if so can will just how what why when who which more most about into over than then them also all any new one two up out do does
 video videos watch youtube instagram reddit tiktok facebook twitter linkedin post posts reels photo photos comments comment like likes share
-http https www com org net html page home login sign official channel subscribe views ago min sec hours day days
+http https www com org net html page home login sign official channel subscribe views ago min sec hours day days kanal muallif ilova канал автор author shorts
 va bilan uchun bu u ham yoki lekin esa emas edi bor yo'q qanday nima nega qachon kim qaysi bo'lib bo'ladi bo'lgan haqida orqali kabi siz biz ular men
 и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда
 даже ну вдруг ли если уже или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам`.split(/\s+/));

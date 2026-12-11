@@ -11,12 +11,12 @@ async function load() {
   current = await getDay(dateIn.value);
   result = null;
   $('topics').innerHTML = ''; $('status').textContent = ''; $('confirm').hidden = true;
-  const pages = rankPages(current);
-  const all = Object.values(current.pages).filter(p => p.kind !== 'post');
+  const pages = rankPages(current).filter(p => p.kind !== 'app');
+  const all = Object.values(current.pages).filter(p => !['post', 'media', 'shared'].includes(p.kind));
   const sum = k => all.reduce((a, p) => a + (k === 'comments' ? p.comments.length : p[k]), 0);
 
   $('stats').innerHTML = [
-    [fmtTime(sum('seconds')), 'faol vaqt'], [Object.keys(current.pages).length, 'sahifa'],
+    [fmtTime(sum('seconds')), 'faol vaqt'], [pages.length, 'kontent'],
     [sum('likes'), 'like'], [sum('saves'), 'saqlangan'], [sum('comments'), 'izoh'], [current.downloads.length, 'yuklangan fayl']
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 
@@ -25,7 +25,10 @@ async function load() {
     ? '✅ Bu kun allaqachon tasdiqlangan. Qayta tahlil qilib, bilim bazasidagi yozuvni yangilashingiz mumkin.'
     : $('confirmInfo').innerHTML;
 
-  $('pages').innerHTML = '<tr><th>Sahifa</th><th>Vaqt</th><th>❤</th><th>🔖</th><th>💬</th><th>Ball</th></tr>' +
+  $('pagesHint').innerHTML = pages.length ? '' :
+    "Hali video, post yoki sahifa yozilmagan. Telefonda: «bildirishnomalarga kirish» ruxsatini bering (YouTube videolari uchun), " +
+    "havolalarni «Ulashish → Bilim Agenti» qiling yoki «YouTube tarixini import» tugmasidan foydalaning.";
+  $('pages').innerHTML = !pages.length ? '' : '<tr><th>Sahifa</th><th>Vaqt</th><th>❤</th><th>🔖</th><th>💬</th><th>Ball</th></tr>' +
     pages.slice(0, 30).map(p => `<tr><td>${link(p)}</td><td class="num">${fmtTime(p.seconds)}</td><td class="num">${p.likes}</td>
       <td class="num">${p.saves}</td><td class="num">${p.comments.length}</td><td class="num">${p.score.toFixed(1)}</td></tr>`).join('');
 
@@ -34,7 +37,7 @@ async function load() {
   const dl = Object.entries(dom).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const max = dl[0]?.[1] || 1;
   $('domains').innerHTML = dl.map(([d, s]) =>
-    `<tr><td style="width:35%">${esc(d)}</td><td><div class="bar" style="width:${(s / max * 100).toFixed(0)}%"></div></td><td class="num">${fmtTime(s)}</td></tr>`).join('')
+    `<tr><td style="width:38%">${esc(d)}</td><td style="width:34%"><div class="bar" style="width:${(s / max * 100).toFixed(0)}%"></div></td><td class="num">${fmtTime(s)}</td></tr>`).join('')
     || '<tr><td class="muted">Ma\'lumot yo\'q</td></tr>';
 
   const icon = { like: '❤ like', save: '🔖 saqlash', comment: '💬 izoh' };
@@ -110,6 +113,39 @@ async function loadAlerts() {
     loadAlerts();
   });
 }
+
+// --- YouTube tarixini import (Google Takeout: watch-history.json yoki .html) ---
+async function importYoutube(text) {
+  let rows = [];
+  try {
+    const j = JSON.parse(text);
+    rows = j.filter(x => x.titleUrl).map(x => ({ url: x.titleUrl, title: x.title.replace(/^(Watched|Просмотрено|Ko'rildi)\s*/i, ''),
+      channel: x.subtitles?.[0]?.name || '', t: Date.parse(x.time) }));
+  } catch {
+    const re = /<a href="(https:\/\/www\.youtube\.com\/watch\?v=[^"]+)">([^<]+)<\/a><br><a href="[^"]+">([^<]+)<\/a><br>([^<]+)<br>/g;
+    for (let m; (m = re.exec(text));) rows.push({ url: m[1], title: m[2], channel: m[3], t: Date.parse(m[4]) || Date.now() });
+  }
+  const since = Date.now() - 30 * 86400000;
+  rows = rows.filter(r => r.t >= since);
+  if (!rows.length) return alert("Fayldan oxirgi 30 kunda ko'rilgan video topilmadi. Google Takeout'dan YouTube → history → watch-history.json faylini tanlang.");
+  const byDay = {};
+  rows.forEach(r => (byDay[dayKey(new Date(r.t))] ||= []).push(r));
+  for (const [k, list] of Object.entries(byDay)) {
+    const day = await getDay(k);
+    for (const r of list) {
+      const url = normUrl(r.url);
+      const p = day.pages[url] ||= { url, domain: 'youtube.com', title: '', desc: '', text: '', seconds: 0, likes: 0, saves: 0, comments: [], first: r.t, kind: 'media' };
+      p.title = r.title.slice(0, 200); p.desc = r.channel ? 'Kanal: ' + r.channel : ''; p.text = `${r.title} ${r.channel}`;
+      p.seconds = Math.max(p.seconds, 60); p.source = 'takeout';
+    }
+    await saveDay(day, k);
+  }
+  alert(`${rows.length} ta video ${Object.keys(byDay).length} kunga import qilindi.`);
+  load();
+}
+window.__ytImport = importYoutube;
+$('importYt').onclick = () => window.__pickFile ? window.__pickFile('__ytImport') : $('ytFile').click();
+$('ytFile').onchange = async e => { const f = e.target.files[0]; if (f) importYoutube(await f.text()); };
 
 load();
 loadAlerts();

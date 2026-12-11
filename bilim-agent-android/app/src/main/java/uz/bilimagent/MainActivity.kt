@@ -95,6 +95,13 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_AUTH) authDone(resultCode == RESULT_OK, if (resultCode == RESULT_OK) "" else "bekor qilindi")
+        if (requestCode == REQ_FILE) {
+            expectingResult = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) return
+            val text = try { contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: "" } catch (_: Exception) { "" }
+            js("window[${JSONObject.quote(fileCallback)}] && window[${JSONObject.quote(fileCallback)}](${JSONObject.quote(text)})")
+        }
         if (requestCode == REQ_IMPORT) {
             expectingResult = false
             val uri = data?.data
@@ -113,7 +120,27 @@ class MainActivity : Activity() {
         }
     }
 
-    companion object { const val REQ_AUTH = 41; const val REQ_IMPORT = 42 }
+    companion object { const val REQ_AUTH = 41; const val REQ_IMPORT = 42; const val REQ_FILE = 43 }
+
+    private var fileCallback = ""
+    fun pickFile(cb: String) = runOnUiThread {
+        fileCallback = cb; expectingResult = true
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        @Suppress("DEPRECATION") startActivityForResult(i, REQ_FILE)
+    }
+
+    private fun handleShare(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        Collectors.saveShared(this, text, intent.getStringExtra(Intent.EXTRA_SUBJECT))
+        android.widget.Toast.makeText(this, "Bilim Agentiga saqlandi", android.widget.Toast.LENGTH_SHORT).show()
+        if (::web.isInitialized) web.postDelayed({ web.reload() }, 3000)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShare(intent)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,6 +170,7 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(this), "Android")
         setContentView(web)
         web.loadUrl("https://appassets.androidplatform.net/assets/review.html")
+        handleShare(intent)
     }
 
     override fun onResume() {
@@ -178,7 +206,11 @@ class Bridge(private val a: MainActivity) {
     }
 
     @JavascriptInterface fun status(): String =
-        JSONObject().put("usage", Collectors.hasUsage(a)).put("a11y", Collectors.hasA11y(a)).toString()
+        JSONObject().put("usage", Collectors.hasUsage(a)).put("a11y", Collectors.hasA11y(a))
+            .put("notif", Collectors.hasNotif(a)).put("a11yStat", Store.getRaw("a11yStat")?.let { JSONObject(it) } ?: JSONObject()).toString()
+
+    @JavascriptInterface fun openNotif() { a.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
+    @JavascriptInterface fun pickFile(cb: String) { a.pickFile(cb) }
 
     @JavascriptInterface fun openUsage() { a.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
     @JavascriptInterface fun openA11y() { a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }

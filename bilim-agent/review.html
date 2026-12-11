@@ -21,13 +21,15 @@
     <h2>Tasdiqlash</h2>
     <p class="muted" id="confirmInfo">Tahlil kunning eng ko'p diqqat qaratilgan mavzularini ajratadi va har biriga ilmiy manbalar topadi. Keraksiz mavzulardan belgini olib tashlab, tasdiqlang.</p>
     <button class="primary" id="analyze">Tahlil qilish</button>
+    <button id="importYt" title="Google Takeout: YouTube → history → watch-history.json">YouTube tarixini import</button>
+    <input type="file" id="ytFile" accept=".json,.html" hidden>
     <div id="status"></div>
     <div id="topics"></div>
     <button class="ok" id="confirm" hidden>Tasdiqlash va bilim bazasiga saqlash</button>
   </div>
 
-  <div class="card"><h2>Eng ko'p diqqat qaratilgan sahifalar</h2><table id="pages"></table></div>
-  <div class="card"><h2>Saytlar bo'yicha vaqt</h2><table id="domains"></table></div>
+  <div class="card"><h2>Eng ko'p diqqat qaratilgan kontent</h2><p class="small muted" id="pagesHint"></p><table id="pages"></table></div>
+  <div class="card"><h2>Ilova va saytlar bo'yicha vaqt</h2><table id="domains"></table></div>
   <div class="card"><h2>Like, saqlash va izohlar</h2><table id="events"></table></div>
   <div class="card"><h2>Yuklangan fayllar</h2><table id="downloads"></table></div>
 </div>

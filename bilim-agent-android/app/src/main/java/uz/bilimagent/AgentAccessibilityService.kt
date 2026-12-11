@@ -27,6 +27,9 @@ class AgentAccessibilityService : AccessibilityService() {
     private var curMs = 0L
 
     private var lastScan = 0L
+    private var evCount = 0L
+    private var statT = 0L
+    private var savedCount = 0L
     private var draft = ""
     private var draftT = 0L
     private var settingsT = 0L
@@ -85,6 +88,12 @@ class AgentAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
         val pkg = e.packageName?.toString() ?: return
         if (!isEnabled()) return
+        evCount++
+        val nowT = System.currentTimeMillis()
+        if (nowT - statT > 30_000) {   // xizmat ishlayotganini ko'rsatish uchun
+            statT = nowT
+            Store.put("a11yStat", JSONObject().put("t", nowT).put("pkg", pkg).put("events", evCount).put("saved", savedCount).toString())
+        }
         when (e.eventType) {
             AccessibilityEvent.TYPE_VIEW_CLICKED -> onClick(e, pkg)
             AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> onText(e, pkg)
@@ -145,6 +154,7 @@ class AgentAccessibilityService : AccessibilityService() {
         val sec = curMs / 1000
         curMs = 0
         if (sec < 5) return
+        savedCount++
         Store.updateDay { day ->
             Store.page(day, key, label(curPkg), "post").apply {
                 put("seconds", optLong("seconds") + sec)
