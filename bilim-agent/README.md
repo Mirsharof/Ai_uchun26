@@ -11,7 +11,7 @@ Kun oxirida tasdiqlashingizni so'raydi. Tasdiqlangan eng muhim mavzular ilmiy ma
 ## Qanday ishlaydi
 - **Vaqt:** faqat faol oyna va faol tabdagi vaqt hisoblanadi. 90 soniya harakatsizlikdan keyin hisob to'xtaydi.
 - **Ijtimoiy tarmoqlar** (YouTube, Instagram, X, Facebook, TikTok, Reddit, LinkedIn, Threads, VK): like, saqlash va yozilgan izoh, post matni bilan birga yoziladi.
-- **Diqqat bahosi:** har 30 soniya 1 ball (sahifa uchun eng ko'pi 20), like +3, saqlash +5, izoh +8.
+- **Diqqat bahosi:** har 12 soniya 1 ball (sahifa uchun eng ko'pi 5), like +3, saqlash +5, izoh +8.
 - **Kun oxirida** (standart vaqt 21:00) bildirishnoma chiqadi. "Kun tahlili" sahifasida "Tahlil qilish", keyin "Tasdiqlash" bosiladi.
 - **Bilim bazasida** qidirish, takrorlanuvchi mavzular va Markdown yoki JSON eksporti bor.
 

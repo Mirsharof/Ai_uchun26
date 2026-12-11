@@ -59,9 +59,9 @@ async function updatePage(url, fn, meta = {}) {
   await saveDay(day);
 }
 
-// Diqqat bahosi: vaqt (30 soniya = 1 ball, maks. 20), like +3, saqlash +5, izoh +8
+// Diqqat bahosi: vaqt (12 soniya = 1 ball, maks. 5), like +3, saqlash +5, izoh +8
 function score(p) {
-  return Math.min(p.seconds / 30, 20) + p.likes * 3 + p.saves * 5 + (p.comments?.length || 0) * 8;
+  return Math.min(p.seconds / 12, 5) + p.likes * 3 + p.saves * 5 + (p.comments?.length || 0) * 8;
 }
 
 function fmtTime(sec) {
