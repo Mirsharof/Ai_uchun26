@@ -35,7 +35,8 @@ button:disabled { opacity:.5; cursor:default; }
 input[type=text], input[type=password], input[type=time], input[type=search], textarea, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); width:100%; }
 label { display:block; margin:12px 0 4px; font-weight:500; }
 #status { margin:8px 0; color:var(--muted); }
-@media (max-width:600px) { .wrap { padding:14px 10px 40px; } td, th { padding:5px 4px; } nav a { margin-left:8px; } }
+@media (max-width:600px) { #alerts tr:first-child { display:none; } #alerts tr { display:block; border-bottom:1px solid var(--line); padding:8px 0; } #alerts td { display:block; border:0; padding:2px 0; text-align:left; white-space:normal; } #alerts button { margin:6px 6px 0 0; }
+  .wrap { padding:14px 10px 40px; } td, th { padding:5px 4px; } nav a { margin-left:8px; } }
 .popup { width:300px; padding:14px; }
 .popup .stat b { font-size:18px; }
 .popup .row { display:flex; gap:8px; margin-top:12px; }
