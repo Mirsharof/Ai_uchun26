@@ -35,6 +35,10 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('nav a[href="options.html"]').forEach(a => a.textContent = 'Sozlamalar');
+    const nav = document.querySelector('nav');
+    if (nav && !nav.querySelector('a[href="vault.html"]') && !/vault/.test(location.pathname)) {
+      const a = document.createElement('a'); a.href = 'vault.html'; a.textContent = '🔐 Seyf'; nav.appendChild(a);
+    }
     const s = JSON.parse(last);
     const wrap = document.querySelector('.wrap');
     if (!wrap || !/review/.test(location.pathname)) return;

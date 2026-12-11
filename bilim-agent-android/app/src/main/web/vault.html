@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parollar seyfi</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔐 Parollar seyfi</h1>
+    <nav><a href="review.html">Kun tahlili</a><a href="knowledge.html">Bilim bazasi</a></nav>
+  </header>
+
+  <div class="stats" id="stats" style="margin-bottom:16px"></div>
+
+  <div class="card" id="locked">
+    <h2>Seyf qulflangan</h2>
+    <p class="muted">Login va parollar shifrlangan faylda saqlanadi. Ochish uchun telefonning asosiy paroli (PIN, chizma, parol) yoki barmoq izi so'raladi.</p>
+    <p id="lockMsg" class="small" style="color:#dc2626"></p>
+    <button class="primary" id="unlock">Telefon paroli bilan ochish</button>
+  </div>
+
+  <div id="open" hidden>
+    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="search" id="q" placeholder="Qidirish: sayt yoki login…" style="flex:1;min-width:160px">
+      <button class="primary" id="add">+ Yangi</button>
+      <button id="import">CSV import</button>
+      <button id="lock">Qulflash</button>
+    </div>
+    <div class="card" id="form" hidden>
+      <h2 id="formTitle">Yangi yozuv</h2>
+      <label>Nomi</label><input type="text" id="f_title" placeholder="masalan: Gmail">
+      <label>Sayt manzili</label><input type="text" id="f_url" placeholder="https://…">
+      <label>Login</label><input type="text" id="f_login" autocomplete="off">
+      <label>Parol</label>
+      <div style="display:flex;gap:8px"><input type="text" id="f_pass" autocomplete="off"><button id="gen" type="button">Yaratish</button></div>
+      <label>Izoh</label><input type="text" id="f_note">
+      <p><button class="ok" id="save">Saqlash</button> <button id="cancel">Bekor qilish</button></p>
+    </div>
+    <div id="list"></div>
+    <p class="small muted">Seyf 2 daqiqa harakatsizlikdan keyin yoki ilovadan chiqqanda avtomatik qulflanadi. Nusxalangan parol 45 soniyadan keyin buferdan o'chiriladi.</p>
+  </div>
+
+  <div class="card">
+    <h2>Himoya jurnali</h2>
+    <table id="log"></table>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="vault.js"></script>
+</body>
+</html>

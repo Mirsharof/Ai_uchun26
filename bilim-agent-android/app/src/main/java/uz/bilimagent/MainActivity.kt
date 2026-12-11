@@ -14,6 +14,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.hardware.biometrics.BiometricPrompt
+import android.os.CancellationSignal
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -26,6 +29,91 @@ import org.json.JSONTokener
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    /** Tasdiqlash oynasi yoki fayl tanlash ochiq: bu paytda seyf qulflanmaydi */
+    var expectingResult = false
+
+    fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    /** Telefonning asosiy paroli (PIN/chizma/parol) yoki barmoq izi bilan tasdiqlash */
+    fun authenticate() = runOnUiThread {
+        if (!Vault.isDeviceSecure(this)) {
+            js("window.__vaultAuth && __vaultAuth(false, 'nosecure')"); return@runOnUiThread
+        }
+        expectingResult = true
+        if (Build.VERSION.SDK_INT >= 30) {
+            val prompt = BiometricPrompt.Builder(this)
+                .setTitle("Parollar seyfi")
+                .setSubtitle("Telefon paroli, PIN, chizma yoki barmoq izi bilan oching")
+                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build()
+            prompt.authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { authDone(true, "") }
+                override fun onAuthenticationFailed() {
+                    VaultLog.add("Ochish urinishi", "Barmoq izi mos kelmadi", hujum = true)
+                }
+                override fun onAuthenticationError(code: Int, msg: CharSequence) {
+                    val lockout = code == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT || code == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT
+                    authDone(false, msg.toString(), lockout)
+                }
+            })
+        } else {
+            @Suppress("DEPRECATION")
+            val i = getSystemService(android.app.KeyguardManager::class.java)
+                .createConfirmDeviceCredentialIntent("Parollar seyfi", "Telefon paroli bilan oching")
+            @Suppress("DEPRECATION") startActivityForResult(i, REQ_AUTH)
+        }
+    }
+
+    private fun authDone(ok: Boolean, msg: String, lockout: Boolean = false) {
+        expectingResult = false
+        if (!ok) {
+            VaultLog.add("Seyfni ochish", if (lockout) "Ko'p xato urinish — bloklandi" else "Rad etildi / bekor qilindi", msg, hujum = lockout)
+            js("window.__vaultAuth && __vaultAuth(false, ${JSONObject.quote(msg)})"); return
+        }
+        val r = Vault.openAfterAuth(this)
+        if (r == "ok") {
+            VaultLog.add("Seyfni ochish", "Ruxsat berildi (telefon paroli)", ruxsat = true)
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else VaultLog.add("Seyfni ochish", "Xato", r, hujum = false)
+        js("window.__vaultAuth && __vaultAuth(${r == "ok"}, ${JSONObject.quote(r)})")
+    }
+
+    fun pickImport() = runOnUiThread {
+        expectingResult = true
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+        @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT)
+    }
+
+    fun lockVault() = runOnUiThread {
+        Vault.lock()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_AUTH) authDone(resultCode == RESULT_OK, if (resultCode == RESULT_OK) "" else "bekor qilindi")
+        if (requestCode == REQ_IMPORT) {
+            expectingResult = false
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null || !Vault.isUnlocked()) return
+            val text = try { contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: "" } catch (_: Exception) { "" }
+            VaultLog.add("Import", "Fayldan parollar qo'shildi", uri.lastPathSegment ?: "", ruxsat = true)
+            js("window.__vaultImport && __vaultImport(${JSONObject.quote(text)})")
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (!expectingResult && Vault.isUnlocked()) {
+            lockVault()
+            VaultLog.add("Seyf qulflandi", "Ilovadan chiqildi")
+        }
+    }
+
+    companion object { const val REQ_AUTH = 41; const val REQ_IMPORT = 42 }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,7 +157,7 @@ class MainActivity : Activity() {
 }
 
 /** Veb sahifalar uchun ko'prik: chrome.storage o'rnini bosadi va ruxsatlarni boshqaradi. */
-class Bridge(private val a: Activity) {
+class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun get(keys: String): String = Store.get(keys)
 
     @JavascriptInterface fun set(obj: String) {
@@ -96,6 +184,33 @@ class Bridge(private val a: Activity) {
     @JavascriptInterface fun openA11y() { a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
     @JavascriptInterface fun openAppInfo() {
         a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + a.packageName)))
+    }
+
+    // --- Parollar seyfi ---
+    @JavascriptInterface fun vaultStatus(): String = JSONObject().put("secure", Vault.isDeviceSecure(a))
+        .put("exists", Vault.exists(a)).put("unlocked", Vault.isUnlocked()).toString()
+    @JavascriptInterface fun vaultUnlock() { a.authenticate() }
+    @JavascriptInterface fun vaultRead(): String = Vault.read() ?: ""
+    @JavascriptInterface fun vaultSave(json: String): String = Vault.save(a, json)
+    @JavascriptInterface fun vaultLock() { a.lockVault(); VaultLog.add("Seyf qulflandi", "Qo'lda / vaqt tugadi") }
+    @JavascriptInterface fun vaultImport() { if (Vault.isUnlocked()) a.pickImport() }
+    @JavascriptInterface fun vaultReset() { Vault.reset(a); VaultLog.add("Seyf tozalandi", "Kalit yaroqsiz bo'lgani uchun", hujum = false) }
+
+    /** Parolni ko'rsatish/nusxalash. Ommaviy urinishda seyf qulflanadi va hujum deb yoziladi. */
+    @JavascriptInterface fun vaultReveal(kind: String, title: String, secret: String): String {
+        if (!Vault.isUnlocked()) return "locked"
+        if (Vault.noteReveal()) {
+            a.lockVault()
+            VaultLog.add("Ommaviy urinish", "60 soniyada 10 dan ortiq parol ochildi — seyf qulflandi", title, hujum = true)
+            return "locked"
+        }
+        if (kind == "copy") Vault.copySecret(a, title, secret)
+        VaultLog.add(if (kind == "copy") "Parol nusxalandi" else "Parol ko'rildi", "Ruxsat", title, ruxsat = true)
+        return "ok"
+    }
+
+    @JavascriptInterface fun vaultLogEvent(amal: String, holat: String, tafsilot: String, hujum: Boolean, ruxsat: Boolean) {
+        VaultLog.add(amal, holat, tafsilot, hujum, ruxsat)
     }
 
     /** Eksport: tizimning "Ulashish" oynasi orqali (Telegram, Drive, Fayllar...) */

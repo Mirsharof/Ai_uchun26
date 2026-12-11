@@ -17,6 +17,11 @@ Mahalliy yig'ish: Android SDK o'rnatilgan holda `gradle assembleDebug` (shu papk
 - Telegram'da **faqat** ochilgan kanal yoki guruh nomi taqiqlangan manbalar ro'yxati bilan solishtiriladi. Yozishmalar o'qilmaydi va saqlanmaydi.
 - Bugun yuklangan fayllar (Android ruxsat bergan doirada).
 
+## Parollar seyfi
+"🔐 Seyf" bo'limi login va parollarni shifrlangan faylda saqlaydi. Uni ochish uchun telefonning asosiy paroli (PIN, chizma, parol) yoki barmoq izi so'raladi.
+Shifrlash AES-256-GCM, kalit Android Keystore'da. Seyf o'zi qulflanadi, ochiq paytida skrinshot bloklanadi. Himoya jurnalida kirishlar, ruxsatlar va hujumlar yoziladi.
+Batafsil: `../LOYIHA_UMUMIY.md`.
+
 ## Taqiqlangan manbalar nazorati
 Ro'yxat: O'zbekiston Respublikasi Oliy sudi ro'yxati (sud.uz, `../bilim-agent/restricted.json`).
 - Ro'yxatdagi kanal yoki sahifa ochilsa, ogohlantirish chiqadi.
