@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="utf-8"><title>Sozlamalar — Bilim Agenti</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="wrap" style="max-width:640px">
+  <header><h1>Sozlamalar</h1><nav><a href="review.html">Kun tahlili</a><a href="knowledge.html">Bilim bazasi</a></nav></header>
+  <div class="card">
+    <label><input type="checkbox" id="enabled"> Kuzatish yoqilgan</label>
+    <label for="remindAt">Kun oxiridagi tasdiqlash eslatmasi</label>
+    <input type="time" id="remindAt" style="width:auto">
+    <label for="excluded">Kuzatilmaydigan saytlar (har qatorda bitta domen)</label>
+    <textarea id="excluded" rows="5"></textarea>
+    <p class="small muted">Bank, pochta va shaxsiy yozishmalar saytlarini shu yerga qo'shing.</p>
+  </div>
+  <div class="card">
+    <h2>Claude bilan aqlli tahlil (ixtiyoriy)</h2>
+    <p class="small muted">Kalit bo'lmasa, mavzular lokal usulda (so'z chastotasi bo'yicha) ajratiladi. Kalit bilan Claude mavzularni tushunib, o'zbekcha xulosa yozadi.
+      Tahlil paytida faqat eng muhim 40 ta sahifaning sarlavhasi va qisqa matni yuboriladi.</p>
+    <label for="apiKey">Anthropic API kaliti</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-…">
+    <label for="model">Model</label>
+    <select id="model">
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 (tez, arzon)</option>
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (aniqroq)</option>
+      <option value="claude-opus-5-5">Claude Opus 5.5 (eng kuchli)</option>
+    </select>
+  </div>
+  <button class="primary" id="save">Saqlash</button> <span id="msg" class="muted"></span>
+  <div class="card" style="margin-top:24px">
+    <h2>Ma'lumotlar</h2>
+    <p class="small muted">Barcha ma'lumot faqat shu brauzerda saqlanadi.</p>
+    <button id="wipe">Barcha ma'lumotni o'chirish</button>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

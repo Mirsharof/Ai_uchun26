@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="utf-8"><title>Bilim bazasi — Bilim Agenti</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bilim bazasi</h1>
+    <nav><a href="review.html">Kun tahlili</a><a href="options.html">Sozlamalar</a></nav>
+  </header>
+  <div class="card" style="display:flex;gap:10px;align-items:center">
+    <input type="search" id="q" placeholder="Mavzu, kalit so'z yoki maqola bo'yicha qidirish…">
+    <button id="md">Markdown</button><button id="json">JSON</button>
+  </div>
+  <div class="card"><h2>Eng ko'p qaytgan mavzular</h2><div id="cloud" class="muted">—</div></div>
+  <div id="list"></div>
+</div>
+<script src="common.js"></script>
+<script src="knowledge.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head><meta charset="utf-8"><title>Kun tahlili — Bilim Agenti</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kun tahlili</h1>
+    <input type="date" id="date" style="width:auto">
+    <nav><a href="knowledge.html">Bilim bazasi</a><a href="options.html">Sozlamalar</a></nav>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Tasdiqlash</h2>
+    <p class="muted" id="confirmInfo">Tahlil kunning eng ko'p diqqat qaratilgan mavzularini ajratadi va har biriga ilmiy manbalar topadi. Keraksiz mavzulardan belgini olib tashlab, tasdiqlang.</p>
+    <button class="primary" id="analyze">Tahlil qilish</button>
+    <div id="status"></div>
+    <div id="topics"></div>
+    <button class="ok" id="confirm" hidden>Tasdiqlash va bilim bazasiga saqlash</button>
+  </div>
+
+  <div class="card"><h2>Eng ko'p diqqat qaratilgan sahifalar</h2><table id="pages"></table></div>
+  <div class="card"><h2>Saytlar bo'yicha vaqt</h2><table id="domains"></table></div>
+  <div class="card"><h2>Like, saqlash va izohlar</h2><table id="events"></table></div>
+  <div class="card"><h2>Yuklangan fayllar</h2><table id="downloads"></table></div>
+</div>
+<script src="common.js"></script>
+<script src="analysis.js"></script>
+<script src="review.js"></script>
+</body>
+</html>
