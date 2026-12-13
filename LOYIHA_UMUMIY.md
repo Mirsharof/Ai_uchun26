@@ -1,5 +1,7 @@
 # Loyiha: Bilim Agenti + Himoyachi + Parollar seyfi
 
+> To'liq konsepsiya: [KONSEPSIYA.md](KONSEPSIYA.md)
+
 Bitta loyihada uchta qism bor. Barcha shaxsiy ma'lumotlar faqat sizning qurilmangizda saqlanadi.
 
 | Qism | Qayerda ishlaydi | Papka |
